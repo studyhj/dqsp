@@ -1,0 +1,55 @@
+# 视频分析报告：{{ analysis.file_name }}
+
+> 生成时间：{{ now }}
+
+## 基本信息
+
+| 项目 | 内容 |
+|------|------|
+| 文件名 | {{ analysis.file_name }} |
+| 时长 | {{ format_duration(analysis.duration) }} |
+| 分析段数 | {{ analysis.segments | length }} 段 |
+
+---
+
+## 总体概述
+
+{{ analysis.summary }}
+
+---
+
+## 主要主题
+
+{% for topic in analysis.topics %}
+- {{ topic }}
+{% endfor %}
+
+---
+
+## 关键词
+
+{{ analysis.keywords | join("、") }}
+
+---
+
+## 核心结论
+
+{{ analysis.conclusion }}
+
+---
+
+## 分段详情
+
+{% for seg in analysis.segments %}
+### 片段 {{ loop.index }}：{{ "%02d:%02d"|format((seg.start_time // 60)|int, (seg.start_time % 60)|int) }} - {{ "%02d:%02d"|format((seg.end_time // 60)|int, (seg.end_time % 60)|int) }}
+
+**场景描述：**
+{{ seg.scene_description }}
+
+{% if seg.transcript %}
+**转录文本：**
+> {{ seg.transcript[:300] }}{% if seg.transcript|length > 300 %}...{% endif %}
+{% endif %}
+
+---
+{% endfor %}
